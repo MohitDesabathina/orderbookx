@@ -1,0 +1,2 @@
+# Notices
+Synthetic order flow only. JDK Temurin (GPLv2 with Classpath Exception) is external. Maven uses Apache-2.0, JUnit EPL-2.0, JMH GPLv2 with Classpath Exception and HdrHistogram includes public domain / BSD licensing. No dependency binaries included. artifacts.lock covers build dependencies. OSV audit.ps1 output evidence/osv.csv lists Plexus Utils 3.6.0 GHSA-6fmv-xxpf-w3cw, unresolved build dependency. The matching server uses only JDK classes. Review transitive notices before binary redistribution.
