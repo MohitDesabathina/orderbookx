@@ -1,0 +1,39 @@
+package book;
+import java.util.*;
+import java.util.concurrent.*;
+import java.nio.file.*;
+import java.io.IOException;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static book.Book.*;
+import static book.Book.Type.*;
+
+class BookTest {
+    Book b=new Book();
+    Command sell(long id,int px,int n){return new Command(id,1,LIMIT,false,px,n,0);}
+    Command buy(long id,Type t,int px,int n){return new Command(id,2,t,true,px,n,0);}
+    Path journal()throws IOException{return Files.createTempFile(Path.of("target"),"journal",".bin");}
+    @Test void priceTime(){
+        b.apply(sell(1,102,5));b.apply(sell(2,101,3));b.apply(sell(3,101,2));
+        assertEquals(List.of(new Fill(2,4,101,3),new Fill(3,4,101,2),new Fill(1,4,102,1)),
+            b.apply(buy(4,MARKET,0,6)).trades());
+        assertEquals(4,b.restingLots());
+        assertTrue(b.apply(buy(5,IOC,101,8)).trades().isEmpty());
+        assertTrue(b.view().bids().isEmpty());
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    public static void main(String[] args)throws Exception{
+        var j=new Journal(Path.of(args[0]));
+        j.submit(new Command(1,1,Type.LIMIT,false,100,7,0));
+        Runtime.getRuntime().halt(73);
+    }
+}
