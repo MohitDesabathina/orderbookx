@@ -21,7 +21,12 @@ class BookTest {
         assertTrue(b.apply(buy(5,IOC,101,8)).trades().isEmpty());
         assertTrue(b.view().bids().isEmpty());
     }
-    
+    @Test void replenish(){
+        b.apply(new Command(1,1,ICEBERG,false,100,7,2));b.apply(sell(2,100,1));
+        assertEquals(3,b.view().asks().getFirst().visible());
+        assertEquals(List.of(1L,2L,1L),b.apply(buy(3,FOK,100,5)).trades().stream().map(Fill::maker).toList());
+        assertEquals(3,b.restingLots());
+    }
     
     
     
