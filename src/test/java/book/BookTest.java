@@ -27,7 +27,14 @@ class BookTest {
         assertEquals(List.of(1L,2L,1L),b.apply(buy(3,FOK,100,5)).trades().stream().map(Fill::maker).toList());
         assertEquals(3,b.restingLots());
     }
-    
+    @Test void atomicSelf(){
+        b.apply(new Command(1,1,ICEBERG,false,100,7,2));
+        b.apply(new Command(2,2,LIMIT,false,100,1,0));
+        assertTrue(b.apply(buy(3,FOK,100,3)).trades().isEmpty());
+        assertEquals(8,b.restingLots());
+        assertEquals("self trade prevented",b.apply(buy(4,MARKET,0,3)).outcome());
+        assertEquals(6,b.restingLots());
+    }
     
     
     
