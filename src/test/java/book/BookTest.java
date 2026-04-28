@@ -35,7 +35,12 @@ class BookTest {
         assertEquals("self trade prevented",b.apply(buy(4,MARKET,0,3)).outcome());
         assertEquals(6,b.restingLots());
     }
-    
+    @Test void stop(){
+        b.apply(buy(1,STOP,101,2));
+        b.apply(sell(2,101,1));b.apply(sell(3,102,3));
+        assertEquals(List.of(new Fill(2,4,101,1),new Fill(3,1,102,2)),b.apply(buy(4,IOC,101,1)).trades());
+        assertEquals(0,b.view().stops());
+    }
     
     
     
