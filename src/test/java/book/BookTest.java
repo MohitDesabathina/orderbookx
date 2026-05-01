@@ -41,7 +41,14 @@ class BookTest {
         assertEquals(List.of(new Fill(2,4,101,1),new Fill(3,1,102,2)),b.apply(buy(4,IOC,101,1)).trades());
         assertEquals(0,b.view().stops());
     }
-    
+    @Test void cancel(){
+        var c=sell(1,10,2);b.apply(c);
+        b.apply(new Command(1,2,CANCEL,false,0,0,0));
+        assertEquals(2,b.restingLots());
+        b.apply(new Command(1,1,CANCEL,false,0,0,0));
+        assertEquals("duplicate",b.apply(c).outcome());
+        assertEquals(0,b.restingLots());
+    }
     
     
     
