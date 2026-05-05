@@ -49,7 +49,18 @@ class BookTest {
         assertEquals("duplicate",b.apply(c).outcome());
         assertEquals(0,b.restingLots());
     }
-    
+    @Test void conservation(){
+        var random=new Random(37);
+        long lots=0;
+        for(int i=1;i<=5000;i++){
+            boolean side=random.nextBoolean();
+            int size=random.nextInt(50)+1;
+            var result=b.apply(new Command(i,side?1:2,LIMIT,side,95+random.nextInt(11),size,0));
+            lots+=size;
+            for(var trade:result.trades())lots-=2L*trade.lots();
+            assertEquals(lots,b.restingLots());
+        }
+    }
     
     
     
