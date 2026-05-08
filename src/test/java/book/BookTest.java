@@ -61,7 +61,17 @@ class BookTest {
             assertEquals(lots,b.restingLots());
         }
     }
-    
+    @Test void protocol()throws Exception{
+        var cmd=sell(1,90,20);
+        var bytes=Journal.encode(cmd,1);
+        assertEquals(cmd,Journal.decode(bytes,1));
+        assertThrows(IOException.class,()->Journal.decode(bytes,2));
+        assertThrows(IllegalArgumentException.class,()->buy(2,MARKET,10,1));
+        for(int i=0;i<bytes.length;i++){
+            byte[] bad=bytes.clone();bad[i]^=1;
+            assertThrows(IOException.class,()->Journal.decode(bad,1));
+        }
+    }
     
     
     
