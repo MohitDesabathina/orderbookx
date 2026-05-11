@@ -72,7 +72,23 @@ class BookTest {
             assertThrows(IOException.class,()->Journal.decode(bad,1));
         }
     }
-    
+    @Test void replay()throws Exception{
+        Path p=journal();
+        View before;
+        try(var j=new Journal(p)){
+            j.submit(sell(1,10,10));j.submit(buy(2,IOC,10,2));
+            assertThrows(java.nio.channels.OverlappingFileLockException.class,()->new Journal(p));
+            before=j.view();
+        }
+        try(var j=new Journal(p)){
+            assertEquals(before,j.view());
+            assertEquals(8,j.submit(buy(3,MARKET,0,10)).trades().getFirst().lots());
+        }
+        Files.write(p,new byte[]{1},StandardOpenOption.APPEND);
+        long size=Files.size(p);
+        assertThrows(IOException.class,()->new Journal(p));
+        assertEquals(size,Files.size(p));
+    }
     
     
     
