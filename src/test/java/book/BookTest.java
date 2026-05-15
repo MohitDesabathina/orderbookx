@@ -89,7 +89,18 @@ class BookTest {
         assertThrows(IOException.class,()->new Journal(p));
         assertEquals(size,Files.size(p));
     }
-    
+    @Test void concurrent()throws Exception{
+        Path p=journal();
+        try(var j=new Journal(p); var pool=Executors.newFixedThreadPool(4)){
+            List<Future<Result>> results=new ArrayList<>();
+            for(int i=1;i<=24;i++){
+                var c=sell(i,100,1);
+                results.add(pool.submit(()->j.submit(c)));
+            }
+            for(var f:results)assertEquals("resting",f.get().outcome());
+        }
+        try(var j=new Journal(p)){assertEquals(24,j.view().asks().getFirst().visible());}
+    }
     
     
     public static void main(String[] args)throws Exception{
