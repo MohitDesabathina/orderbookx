@@ -101,7 +101,17 @@ class BookTest {
         }
         try(var j=new Journal(p)){assertEquals(24,j.view().asks().getFirst().visible());}
     }
-    
+    @Test void recovery()throws Exception{
+        Path src=journal(),out=src.resolveSibling(src.getFileName()+".copy");
+        try(var j=new Journal(src)){
+            j.submit(sell(2,100,1));assertEquals(1,j.suggestedId());
+            j.submit(sell(1,100,1));assertEquals(3,j.suggestedId());
+        }
+        Files.write(src,new byte[]{1,2,3},StandardOpenOption.APPEND);
+        Main.recover(src,out);
+        assertEquals(91,Files.size(src));
+        try(var j=new Journal(out)){assertEquals(2,j.view().asks().getFirst().visible());}
+    }
     
     public static void main(String[] args)throws Exception{
         var j=new Journal(Path.of(args[0]));
