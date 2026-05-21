@@ -112,7 +112,14 @@ class BookTest {
         assertEquals(91,Files.size(src));
         try(var j=new Journal(out)){assertEquals(2,j.view().asks().getFirst().visible());}
     }
-    
+    @Test void writerExit()throws Exception{
+        Path src=journal();
+        var proc=new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
+            "-cp",System.getProperty("java.class.path"),"book.BookTest",src.toString()).inheritIO().start();
+        assertTrue(proc.waitFor(20,TimeUnit.SECONDS));
+        assertEquals(73,proc.exitValue());
+        try(var j=new Journal(src)){assertEquals(7,j.view().asks().getFirst().visible());}
+    }
     public static void main(String[] args)throws Exception{
         var j=new Journal(Path.of(args[0]));
         j.submit(new Command(1,1,Type.LIMIT,false,100,7,0));
