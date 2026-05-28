@@ -36,7 +36,25 @@ class ExecutionAuditTest {
         try(var j=new Journal(file())){assertEquals(before,Main.json(j));}
     }
 
-    
+    @Test void staleRaceAppendsOnlyOneFrame()throws Exception{
+        try(var j=new Journal(file());var pool=Executors.newFixedThreadPool(4)){
+            List<Future<Boolean>> results=new ArrayList<>();
+            for(int i=1;i<=12;i++){
+                var command=ask(i,100,2);
+                results.add(pool.submit(()->{
+                    try{j.submit(command,0L);return true;}
+                    catch(Journal.Stale expected){return false;}
+                }));
+            }
+            int successes=0;
+            for(var result:results)if(result.get())successes++;
+            assertEquals(1,successes);
+            assertEquals(Journal.SIZE,Files.size(file()));
+            assertEquals(1,j.audit().size());
+            assertThrows(IllegalArgumentException.class,()->j.submit(ask(14,100,1),-1L));
+            assertEquals(2,j.next());
+        }
+    }
 
     
 
