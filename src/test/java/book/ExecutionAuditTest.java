@@ -56,7 +56,30 @@ class ExecutionAuditTest {
         }
     }
 
-    
+    @Test void visibleDepthAndBoundedReplay()throws Exception{
+        String expected;
+        try(var j=new Journal(file())){
+            for(int i=1;i<=101;i++)j.submit(ask(i,100+i,1));
+            j.submit(new Command(102,2,ICEBERG,true,99,1000,5));
+            var depth=ExecutionAudit.depth(j.view());
+            assertEquals(5,depth.bidLots());
+            assertEquals(20,depth.askLots());
+            assertEquals(2,depth.spread());
+            assertEquals(100.,depth.midpoint());
+            assertEquals(-.6,depth.imbalance());
+            j.submit(new Command(103,3,MARKET,true,0,101,0));
+            var e=j.audit().getFirst();
+            assertEquals(101,e.fillCount());
+            assertEquals(101,e.directLots());
+            assertEquals(151,e.directVwap().doubleValue());
+            assertEquals(20,e.fills().size());
+            assertEquals(100,j.audit().size());
+            assertEquals(4,j.audit().getLast().seq());
+            assertNull(ExecutionAudit.depth(j.view()).spread());
+            expected=Main.json(j);
+        }
+        try(var j=new Journal(file())){assertEquals(expected,Main.json(j));}
+    }
 
     
 }
