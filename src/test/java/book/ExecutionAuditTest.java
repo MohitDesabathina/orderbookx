@@ -81,5 +81,13 @@ class ExecutionAuditTest {
         try(var j=new Journal(file())){assertEquals(expected,Main.json(j));}
     }
 
-    
+    @Test void aggregateTickLotsCanExceedSignedLong(){
+        var fills=IntStream.range(0,10000).mapToObj(i->new Fill(i+1,20000+i,1_000_000_000,1_000_000)).toList();
+        var audit=new ExecutionAudit();
+        audit.append(1,ask(40000,10,1),new Result(fills,"resting"));
+        var e=audit.entries().getFirst();
+        assertEquals(10_000_000_000L,e.triggeredLots());
+        assertEquals(1_000_000_000.,e.triggeredVwap().doubleValue());
+        assertNull(e.directVwap());
+    }
 }
