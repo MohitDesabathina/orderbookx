@@ -54,6 +54,45 @@ class PriorityIndexTest {
         }
     }
 
-    
+    @Test void replenishmentAndCancelFollowSliceQueue() {
+        Random rng=new Random(3702);
+        for(int trial=0;trial<80;trial++){
+            Book book=new Book();
+            List<Command> queue=new ArrayList<>();
+            int[] left=new int[61];
+            for(int id=1;id<=60;id++){
+                int lots=1+rng.nextInt(12);
+                Command c=new Command(id,id==40?2:1,ICEBERG,false,100,lots,1+rng.nextInt(lots));
+                book.apply(c);
+                queue.add(c);
+                left[id]=lots;
+            }
+            for(int i=0;i<16;i++){
+                int index=rng.nextInt(queue.size());
+                if(queue.get(index).owner()==2)continue;
+                Command removed=queue.remove(index);
+                assertEquals("cancelled",book.apply(cancel(removed.id(),1)).outcome());
+            }
+            var before=book.view();
+            assertEquals("unfilled",book.apply(new Command(61,2,FOK,true,100,1000,0)).outcome());
+            assertEquals(before,book.view());
+            for(int taker=62;taker<=63;taker++){
+                List<Fill> expected=new ArrayList<>();
+                int owner=taker==62?2:3;
+                while(!queue.isEmpty() && queue.getFirst().owner()!=owner){
+                    Command c=queue.removeFirst();
+                    int id=(int)c.id();
+                    int size=Math.min(left[id],c.peak());
+                    expected.add(new Fill(id,taker,100,size));
+                    left[id]-=size;
+                    if(left[id]>0) queue.addLast(c);
+                }
+                var result=book.apply(new Command(taker,owner,MARKET,true,0,1000,0));
+                assertEquals(expected,result.trades());
+                assertEquals(owner==2?"self trade prevented":"remainder expired",result.outcome());
+                assertEquals(queue.stream().mapToLong(c->left[(int)c.id()]).sum(),book.restingLots());
+            }
+        }
+    }
 }
 
