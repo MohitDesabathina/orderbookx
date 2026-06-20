@@ -1,0 +1,390 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OrderBookX · SIM</title>
+<style>*{box-sizing:border-box}
+body{
+ color-scheme:light;--bg:#f1f4f7;--paper:#fff;--ink:#18283c;--muted:#536379;--rule:#dbe2ea;
+ --accent:#114fa7;--tint:#eaf0ff;--inverse:#fff;--alt:#007069;--alt-bg:#e1f5ef;--warn:#83460a;--caution:#fff3dc;
+ background:var(--bg);color:var(--ink);margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;
+ font-variant-numeric:tabular-nums
+}
+body.dark{
+ color-scheme:dark;--bg:#101725;--paper:#182337;--ink:#eef1ff;--muted:#b2c1d6;--rule:#344258;
+ --accent:#acbfff;--tint:#2a385b;--inverse:#201d42;--alt:#7ce2cf;--alt-bg:#153c3c;
+ --warn:#ffd08a;--caution:#463420
+}
+main{max-width:1340px;margin:auto;padding:0 clamp(13px,3.3vw,46px) 40px}
+header,.row,.group,.brand,.metrics,.signal,.bar-labels,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.bar-labels{justify-content:space-between}
+header{padding:14px 0;border-bottom:1px solid var(--rule)}
+.brand{font-size:22px;font-weight:720;letter-spacing:-.6px}
+.brand svg{color:var(--inverse);background:var(--accent);border-radius:9px}
+h1,h2,h3,p,dd,dl{margin:0}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.8px}
+h2{font-size:19px;letter-spacing:-.35px}
+h3{font-size:16px}
+p,small,label,dt,th,.legend,.signal{font-size:13px;color:var(--muted);line-height:1.55}
+p{margin-top:8px}
+.intro{padding:19px 0}
+.intro p{font-size:15px;margin:2px 0}
+.label,.warning,.info{border-radius:8px;font-weight:610}
+.label{padding:5px 10px;color:var(--accent);background:var(--tint);font-size:13px}
+.warning,.info{font-size:14px;margin-top:12px;padding:10px 14px}
+.warning{color:var(--warn);background:var(--caution)}
+.info{color:var(--alt);background:var(--alt-bg)}
+button,input,select{
+ background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;
+ font:inherit;font-size:14px;padding:9px 11px;min-height:40px;min-width:0
+}
+button,select{cursor:pointer}
+button{font-weight:620}
+input,select{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:450}
+button:hover:enabled,select:hover,input:hover{border-color:var(--accent)}
+button:disabled{opacity:.65;cursor:default}
+button.primary{width:100%;background:var(--accent);color:var(--inverse);border-color:var(--accent);min-height:44px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:var(--accent);font-weight:600;text-underline-offset:3px;text-decoration-thickness:1px}
+nav{font-size:14px;gap:10px 21px;margin-bottom:12px}
+.layout{display:grid;grid-template-columns:clamp(298px,25vw,344px) minmax(0,1fr);align-items:start;gap:16px}
+aside,article{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+section{padding:clamp(14px,1.55vw,21px);border:1px solid var(--rule);border-radius:15px;background:var(--paper);scroll-margin:10px}
+label{display:block;font-weight:610}
+
+[hidden]{display:none!important}
+
+body{--sell:#a92a40;--red:#ffe5ec;--buy:var(--alt)}
+body.dark{--sell:#ff9b9d;--red:#4b2b39;--accent:#ffd071;--inverse:#262219;--tint:#422d13;--bg:#0c121d;--paper:#151e2d}
+.stats,.quality,.grid,.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stats{margin-bottom:16px}
+.stats div{padding:14px 19px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+dd{overflow-wrap:anywhere;font-weight:650}
+.stats dd{font-size:clamp(20px,2vw,25px)}
+.quality{margin-top:10px}
+.quality div{border-left:2px solid var(--rule);padding-left:8px}
+#bid,#bids,.bid,#bidLots{color:var(--buy)}
+#ask,#asks,.ask,#askLots{color:var(--sell)}
+.volumes{font-size:14px;margin:18px 0 8px}
+.meter{height:9px;background:var(--sell);border-radius:9px;overflow:hidden;margin:8px 0 14px}
+.meter:has([hidden]){background:var(--rule)}
+#split{height:100%;background:var(--buy)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+fieldset{min-width:0;border:0;padding:14px 0 4px;margin:0}
+input,select{color:var(--ink);background:var(--bg)}
+button{overflow-wrap:anywhere}
+#submit{margin-top:15px}
+#sync,#suggest{margin-top:9px;width:100%}
+#empty{text-align:center;padding:36px 0}
+.scroll{max-height:380px;overflow:auto;margin-top:9px}
+table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse;font:14px/1.5 Consolas,monospace}
+th{position:sticky;top:0;background:var(--bg);font:600 13px "Segoe UI",sans-serif;color:var(--muted)}
+td,th{padding:8px;border-bottom:1px solid var(--rule)}
+td button{min-height:33px;padding:5px 10px;color:var(--accent)}
+td button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+.history{margin-top:16px}
+.filters{grid-template-columns:minmax(0,2fr) minmax(125px,1fr) minmax(155px,1fr);margin-top:15px}
+#outcome,#status,#revision{overflow-wrap:anywhere}
+@media(max-width:1020px){
+.ladder,.quality{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ladder{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+.layout{grid-template-columns:minmax(0,1fr)}
+.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats div{padding:10px}
+.stats dd{font-size:17px}
+.ladder,.filters{grid-template-columns:minmax(0,1fr)}
+}</style></head>
+<body><main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 10h13M7 17h20M7 24h9" stroke="currentColor" stroke-width="4"/></svg>OrderBookX</div><div class="group"><small id="health">Connecting</small><button id="theme">Light mode</button></div></header>
+<div class="row intro"><div><h1>SIM / USD</h1><p>Local order simulator · Integer ticks and lots · No exchange connection</p></div><b id="summary"></b></div>
+<dl class="stats"><div><dt>Best bid</dt><dd id="bid">—</dd></div><div><dt>Best ask</dt><dd id="ask">—</dd></div>
+<div><dt>Spread · ticks</dt><dd id="spread">—</dd></div><div><dt>Midpoint</dt><dd id="midpoint">—</dd></div></dl>
+<div class="layout"><aside><section>
+<form id="ticket"><h2>Order ticket</h2>
+<fieldset id="fields"><div class="grid">
+<label>Order ID<input name="idnum" required type="number" min="1" max="9007199254740991" value="1"></label>
+<label>Owner<input name="owner" required type="number" min="1" max="2147483647" value="1"></label>
+<label>Type<select name="type" id="kind"><option>LIMIT<option>MARKET<option>IOC<option>FOK<option>ICEBERG<option>STOP<option>CANCEL</select></label>
+<label>Side<select name="side"><option>BUY<option>SELL</select></label>
+<label>Price / stop<input name="price" type="number" min="1" max="1000000000" value="10000" required></label>
+<label>Lots<input name="lots" type="number" min="1" max="1000000" value="25" required></label>
+<label>Peak lots<input id="peak" name="peak" type="number" min="1" value="5" disabled required></label></div></fieldset>
+<p id="guide"></p>
+<button class="primary" id="submit" disabled>Submit order</button>
+<p id="status" role="status">Ready for simulated orders</p>
+</form><p id="revision"></p>
+<button id="sync" hidden>Use current revision</button>
+<button id="suggest">Use suggested ID</button>
+</section></aside>
+<article><section><div class="row"><h2>Market depth</h2><small>Visible lots · Best 20 levels per side</small></div>
+<div class="row volumes"><b id="bidLots"></b><b id="imbalance"></b><b id="askLots"></b></div>
+<div class="meter" aria-hidden="true"><div id="split"></div></div>
+<div class="grid ladder">
+<div><h3 class="bid">Bids</h3><div class="scroll" role="region" aria-label="Bid ladder" tabindex="0"><table aria-label="Bids"><thead><tr><th>Ticks<th>Lots<th>Total</thead><tbody id="bids"></tbody></table></div></div>
+<div><h3 class="ask">Asks</h3><div class="scroll" role="region" aria-label="Ask ladder" tabindex="0"><table aria-label="Asks"><thead><tr><th>Ticks<th>Lots<th>Total</thead><tbody id="asks"></tbody></table></div></div></div>
+<p id="empty">Submit a limit order to start the book.</p>
+<p>Total accumulates visible lots from the best price. Imbalance is bid minus ask lots divided by their sum.</p>
+</section>
+<section id="quality"><div class="row"><h2 id="qualityTitle" tabindex="-1">Execution details</h2><button id="latest" hidden>Follow latest</button></div>
+<p id="outcome">Results appear after the first command.</p><dl class="quality" id="metrics"></dl>
+<div id="tradeBox" hidden><div class="scroll" tabindex="0" role="region" aria-label="Fill details"><table><thead><tr><th>Maker<th>Taker<th>Ticks<th>Lots</thead><tbody id="fills"></tbody></table></div><p id="caption"></p></div>
+</section></article></div>
+<section class="history"><div class="row"><div><h2>Command history</h2><p>Latest 100 journal entries · Select a sequence for execution details</p></div><button id="export" disabled>Export filtered CSV</button></div>
+<div class="filters"><label>Find command<input id="q" type="search" placeholder="ID, owner, type or outcome"></label>
+<label>Side<select id="filter"><option value="">All sides</option><option>BUY<option>SELL<option>CANCEL</select></label>
+<label>Executions<select id="execution"><option value="">All commands</option><option value="yes">With fills</option><option value="no">Without fills</option></select></label></div>
+<p id="matches" role="status"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Command history"><table><thead><tr><th>Sequence<th>Order ID<th>Owner<th>Type<th>Side<th>Ticks<th>Lots<th>Peak<th>Outcome<th>Fills<th>Direct lots<th>VWAP</thead><tbody id="audit"></tbody></table></div>
+</section>
+</main><script>'use strict';
+const $=id=>document.getElementById(id);
+const text=(id,msg)=>{$(id).textContent=msg};
+const show=(id,v)=>{$(id).hidden=!v};
+const el=(tag,msg,cls)=>{
+  const item=document.createElement(tag);
+  if(msg!=null)item.textContent=msg;
+  if(cls)item.className=cls;
+  return item;
+};
+
+const value=id=>$(id).value;
+
+
+const form=$('ticket'),f=form.elements,key='orderbookx.pending';
+let snapshot=null,pinned=null,busy=false,live=false,token=0,selected=null,filtered=[],uncertain=null,stale=false;
+let light=false;
+try{
+  light=localStorage.light==='true';
+  uncertain=JSON.parse(sessionStorage.getItem(key));
+}catch{}
+function theme(d){
+  document.body.classList.toggle('dark',!d);
+  document.body.classList.toggle('light',d);
+  text('theme',d?'Dark mode':'Light mode');
+}
+theme(location.hash==='#light'||(!location.hash&&light));
+$('theme').onclick=()=>{
+  const d=!document.body.classList.contains('light');
+  theme(d);
+  try{localStorage.light=String(d)}catch{}
+};
+const side=x=>x.type==='CANCEL'?'CANCEL':x.buy?'BUY':'SELL';
+const quote=n=>n==null?'—':n.toFixed(3);
+const pct=n=>n==null?'—':(100*n).toFixed(1)+'%';
+function status(message,warn=false){
+  text('status',message);
+  $('status').className=warn?'warning':'info';
+}
+function fields(){
+  const t=value('kind');
+  f.price.disabled=['CANCEL','MARKET'].includes(t);
+  f.lots.disabled=f.side.disabled=t==='CANCEL';
+  f.peak.disabled=t!=='ICEBERG';
+  f.peak.max=f.lots.value||1000000;
+  text('guide',{
+    CANCEL:'Reuse the original ID and owner. Only open orders can be cancelled.',
+    MARKET:'Trades available lots at current prices. Unfilled lots expire.',
+    FOK:'Fill the entire quantity at the limit or better, or expire.',
+    IOC:'Trade immediately at the limit or better. Unfilled lots expire.',
+    ICEBERG:'Peak lots cap the visible size. Replenished slices lose time priority.',
+    STOP:'Triggers a market order when the last trade reaches the stop.',
+    LIMIT:'Trade at the limit or better. Remaining lots can rest in the book.'
+  }[t]);
+}
+function controls(){
+  const changed=stale||pinned!==null&&snapshot&&pinned!==snapshot.revision;
+  $('fields').disabled=busy;
+  $('submit').disabled=!live||busy||!!changed||!!uncertain;
+  $('suggest').disabled=busy||!live||value('kind')==='CANCEL';
+  show('sync',changed||uncertain);
+  $('sync').disabled=!live||busy;
+  text('revision',!live?'Waiting for a fresh snapshot.':uncertain?
+    'Check order '+uncertain.id+' at sequence '+uncertain.seq+' before continuing.':changed?
+    'Depth changed. Review revision '+snapshot.revision+' and the order ID before submitting.':
+    'Ticket revision '+(pinned??snapshot.revision));
+}
+function edit(){
+  if(snapshot&&pinned===null)pinned=snapshot.revision;
+  fields();
+  controls();
+}
+form.oninput=edit;
+$('kind').onchange=edit;
+function clear(){
+  uncertain=null;
+  try{sessionStorage.removeItem(key)}catch{}
+}
+$('sync').onclick=()=>{
+  clear();
+  pinned=snapshot.revision;
+  stale=false;
+  controls();
+  status('Review your ticket at revision '+pinned+'. No command was sent.');
+  f.idnum.focus();
+};
+$('suggest').onclick=()=>{f.idnum.value=snapshot.suggested;edit();f.idnum.focus()};
+function quality(){
+  const list=snapshot.audit;
+  const x=list.find(a=>a.seq===selected)||list[0];
+  if(selected!==x?.seq)selected=null;
+  show('latest',!!selected);
+  if(!x)return;
+  text('outcome','#'+x.seq+' · Order '+x.id+' · '+x.type+(x.type==='CANCEL'?'':' '+side(x))+' · '+x.outcome);
+  const metrics=[
+    ['Direct lots',x.directLots],['Direct VWAP',quote(x.directVwap)],['Triggered lots',x.triggeredLots],['Triggered VWAP',quote(x.triggeredVwap)],
+    ['Direct fill rate',x.qty?pct(x.directLots/x.qty):'—'],['Total fills',x.fillCount]
+  ];
+  if(x.directVwap!=null&&['LIMIT','IOC','FOK','ICEBERG'].includes(x.type)){
+    metrics.push(['Ticks better than limit',quote((x.price-x.directVwap)*(x.buy?1:-1))]);
+  }
+  $('metrics').replaceChildren(...metrics.map(([label,v])=>{
+    const box=el('div');
+    box.append(el('dt',label),el('dd',v));
+    return box;
+  }));
+  show('tradeBox',x.fillCount);
+  $('fills').replaceChildren();
+  for(const fill of x.fills){
+    const row=$('fills').insertRow();
+    for(const v of [fill.maker,fill.taker,fill.ticks,fill.lots])row.insertCell().textContent=v;
+  }
+  text('caption','Showing '+x.fills.length+' of '+x.fillCount+' fills. Volume-weighted prices use all fills in this command, in ticks.');
+  document.querySelectorAll('#audit button').forEach(b=>b.setAttribute('aria-pressed',String(+b.textContent===x.seq)));
+}
+$('latest').onclick=()=>{selected=null;quality();$('qualityTitle').focus()};
+function historyRows(){
+  const q=value('q').trim().toLowerCase();
+  filtered=(snapshot?.audit||[]).filter(x=>
+    (!value('filter')||value('filter')===side(x))&&
+    (!value('execution')||(value('execution')==='yes')===!!x.fillCount)&&
+    [x.id,x.owner,x.seq,x.type,x.outcome].some(v=>String(v).toLowerCase().includes(q)));
+  text('matches',filtered.length+' matching commands');
+  $('export').disabled=!filtered.length;
+  const previous=document.activeElement.closest('#audit button')?.textContent;
+  $('audit').replaceChildren();
+  for(const x of filtered){
+    const row=$('audit').insertRow();
+    const b=el('button',x.seq);
+    b.setAttribute('aria-label','Inspect command '+x.seq);
+    b.setAttribute('aria-pressed',String((selected??snapshot.audit[0]?.seq)===x.seq));
+    b.onclick=()=>{selected=x.seq;quality();$('qualityTitle').focus()};
+    row.insertCell().append(b);
+    for(const v of [x.id,x.owner,x.type,side(x),x.price||'—',x.qty||'—',x.peak||'—',x.outcome,x.fillCount,x.directLots,quote(x.directVwap)]){
+      row.insertCell().textContent=v;
+    }
+    if(previous===String(x.seq))b.focus({preventScroll:true});
+  }
+}
+$('q').oninput=$('filter').onchange=$('execution').onchange=historyRows;
+$('export').onclick=()=>{
+  const cols=['seq','id','owner','type','side','price','qty','peak','outcome','fillCount','directLots','directVwap','triggeredLots','triggeredVwap'];
+  const lines=[cols,...filtered.map(x=>cols.map(k=>k==='side'?side(x):x[k]))];
+  const content=lines.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+  const a=el('a');
+  a.href=url;
+  a.download='book-rev-'+snapshot.revision+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+function depth(d){
+  text('summary','Last '+(d.last||'—')+' · Stops '+d.stops);
+  text('spread',d.spread??'—');
+  text('midpoint',d.midpoint??'—');
+  text('bid',d.bids[0]?.[0]??'—');
+  text('ask',d.asks[0]?.[0]??'—');
+  text('bidLots','Bid '+d.bidLots);
+  text('askLots','Ask '+d.askLots);
+  text('imbalance','Imbalance '+pct(d.imbalance));
+  show('empty',!d.bids.length&&!d.asks.length);
+  const total=d.bidLots+d.askLots;
+  show('split',total);
+  $('split').style.width=(total?100*d.bidLots/total:0)+'%';
+  const max=Math.max(d.bidLots,d.askLots,1);
+  for(const name of ['bids','asks']){
+    const target=$(name);
+    target.replaceChildren();
+    let cumulative=0;
+    for(const [price,size] of d[name]){
+      cumulative+=size;
+      const row=target.insertRow();
+      for(const v of [price,size,cumulative])row.insertCell().textContent=v;
+      const tint=name==='bids'?'var(--alt-bg)':'var(--red)';
+      row.style.background='linear-gradient(to '+(name==='bids'?'left':'right')+','+tint+' '+100*cumulative/max+'%,transparent 0)';
+    }
+  }
+}
+async function refresh(){
+  const ticket=++token;
+  try{
+    const response=await fetch('/depth',{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const d=await response.json();
+    if(ticket!==token)return;
+    live=true;
+    text('health','Live · '+d.revision+' commands');
+    const update=snapshot?.revision!==d.revision;
+    snapshot=d;
+    if(uncertain&&!busy){
+      const match=d.audit.find(x=>x.seq===uncertain.seq);
+      if(match&&[match.id,match.owner,match.type,match.buy?'BUY':'SELL',match.price,match.qty,match.peak].join(' ')===uncertain.command){
+        status('Recorded at sequence '+match.seq+' · '+match.outcome);
+        clear();
+        pinned=null;
+      }else status('Unconfirmed response. Check command history before submitting again.',true);
+    }
+    if(update){
+      if(pinned===null&&!uncertain&&!busy&&value('kind')!=='CANCEL')f.idnum.value=d.suggested;
+      depth(d);
+      historyRows();
+      quality();
+    }
+  }catch{
+    if(ticket!==token)return;
+    live=false;
+    text('health','Disconnected · retrying');
+  }
+  controls();
+}
+form.onsubmit=async e=>{
+  e.preventDefault();
+  if($('submit').disabled)return;
+  const revision=pinned??snapshot.revision;
+  const vals=[f.idnum,f.owner,$('kind'),f.side,f.price,f.lots,f.peak].map(c=>c.disabled?(c===f.side?'BUY':0):c.type==='number'?Number(c.value):c.value);
+  const command=vals.join(' ');
+  busy=true;
+  pinned=revision;
+  uncertain={seq:revision+1,id:vals[0],command};
+  try{sessionStorage.setItem(key,JSON.stringify(uncertain))}catch{}
+  controls();
+  status('Submitting…');
+  try{
+    const response=await fetch('/order',{method:'POST',headers:{'X-Book':'local','X-Revision':String(revision)},body:command});
+    const result=await response.text();
+    if(response.ok){
+      clear();
+      selected=null;
+      pinned=null;
+      status(result);
+    }else if([409,400].includes(response.status)){
+      clear();
+      stale=response.status===409;
+      status(stale?'Stale revision. No command appended. Review market depth.':result,true);
+    }else throw Error();
+  }catch{status('Outcome unknown. Checking command history.',true)}
+  finally{
+    busy=false;
+    live=false;
+    controls();
+    await refresh();
+    if(live&&pinned===null&&vals[2]!=='CANCEL'){
+      f.idnum.value=snapshot.suggested;
+      quality();
+    }
+  }
+};
+fields();
+controls();
+async function poll(){if(!busy)await refresh();setTimeout(poll,1000)}
+poll();</script></body></html>
