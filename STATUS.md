@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | Approved row and definition read. New app. Next build matching engine and acceptance tests.
 Maven verify exit 0 9/9 in 10.543s. evidence/matching.log. Added local web, CLI, recovery and JMH paths. Next benchmark.
 Resolved JMH Level import and missing benchmark classpath. verify.bat full and JMH exit 0. Initial probe hit log creation race. Fixed polling and probe exit 0 two restarts and CLI. Both images inspected. Next test recovery and ID selection.
