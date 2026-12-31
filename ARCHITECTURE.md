@@ -1,7 +1,7 @@
 # Order lifecycle
 The synchronized journal serializes clients. Exclusive OS lock, sequence and forced writes precede application. An ambiguous write failure stops further submissions until reopen. Once a new non-cancel command reaches the book, its ID stays used even if the order cannot fill. A stale revision rejected before append consumes no ID. TreeMap levels maintain sorted prices. LinkedHashSet preserves arrival order at each level. Triggered stops wait for the current order to finish matching. Used IDs accumulate for the life of the journal. No compaction or bounded memory guarantee.
 
-The binary journal protocol is big-endian. Each 44-byte frame holds magic 0x4f425801 (4), sequence starting at one (8), order ID (8), owner (4), type ordinal (1, LIMIT MARKET IOC FOK ICEBERG STOP CANCEL), side (1, buy 1), reserved zero (2), price (4), quantity (4), peak (4) and CRC32C (4) of the previous 40 bytes. Sequence and checksum detect missing middle frames and byte damage. Removal of entire trailing records is not detectable. Binary interchange is file based. The UI polls every 750 ms.
+The binary journal protocol is big-endian. Each 44-byte frame holds magic 0x4f425801 (4), sequence starting at one (8), order ID (8), owner (4), type ordinal (1, LIMIT MARKET IOC FOK ICEBERG STOP CANCEL), side (1, buy 1), reserved zero (2), price (4), quantity (4), peak (4) and CRC32C (4) of the previous 40 bytes. Sequence and checksum detect missing middle frames and byte damage. Removal of entire trailing records is not detectable. Binary interchange is file based. The [browser client](src/main/resources/index.html) schedules its next poll one second after the previous cycle finishes. It skips the refresh while a request is busy.
 
 ## Priority and cost
 
