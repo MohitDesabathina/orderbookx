@@ -58,3 +58,22 @@ jobs:
           print(report)
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
               print(report, file=out)
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:pom.xml)" == "ed4d20c5da87a3628392a1a482553e031307dc8a" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [pom.xml](https://github.com/MohitDesabathina/orderbookx/blob/76e8e34b4e14fba0f2296b11976c2faa351fac11/pom.xml) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2026-02-10, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [Maven Compiler Plugin 3.16.0](https://github.com/MohitDesabathina/orderbookx/blob/76e8e34b4e14fba0f2296b11976c2faa351fac11/pom.xml#L11) | [2026-09-02](https://github.com/apache/maven-compiler-plugin/releases/tag/maven-compiler-plugin-3.16.0) | GitHub release |
+
+          RELEASES
+          else
+            echo "pom.xml changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
