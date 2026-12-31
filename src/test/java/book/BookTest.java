@@ -125,4 +125,21 @@ class BookTest {
         j.submit(new Command(1,1,Type.LIMIT,false,100,7,0));
         Runtime.getRuntime().halt(73);
     }
+
+    @Test void rejectedFillOrKillPreservesIcebergQueue() {
+        b.apply(new Command(1, 1, ICEBERG, false, 100, 4, 2));
+        b.apply(sell(2, 100, 1));
+        b.apply(sell(3, 101, 1));
+        var before = b.view();
+        var rejected = b.apply(buy(4, FOK, 100, 6));
+        assertEquals("unfilled", rejected.outcome());
+        assertTrue(rejected.trades().isEmpty());
+        assertEquals(before, b.view());
+        assertEquals(6, b.restingLots());
+
+        var accepted = b.apply(buy(5, FOK, 100, 5));
+        assertEquals(List.of(new Fill(1, 5, 100, 2), new Fill(2, 5, 100, 1),
+                new Fill(1, 5, 100, 2)), accepted.trades());
+        assertEquals(1, b.restingLots());
+    }
 }
