@@ -1,5 +1,15 @@
 # Matching measurements
 
+The [CI workflow](.github/workflows/ci.yml) measures the following operation on a shared GitHub runner.
+
+**Match an order from scheduled arrival to completion** · 100,000 samples from `target/latency.csv`.
+
+Open a successful [workflow run](https://github.com/MohitDesabathina/orderbookx/actions/workflows/ci.yml) to see p50, p95 and p99 in milliseconds. The summary sorts nanoseconds and takes one-based rank `ceil(n × p / 100)`. The summary uses exact ranks, so it can differ from the histogram below. The full CSV is generated during the run and is not retained. Timing varies with runner load. The check validates the sample count and format, without a latency threshold.
+
+## Historical workstation results
+
+The original raw files are unavailable in this checkout. The figures below describe a separate run and cannot be verified from the new CI timings.
+
 Windows 11 Intel Core i5-12500T, Temurin 21.0.13.1+2. 10,000 resting orders with 1,000 lots each. In-memory one-lot buys plus periodic liquidity replenishment. No journal, HTTP or UI. Measurements predate the ID suggestion refinement. Desktop scheduling is noisy.
 
 ## Scheduled arrivals

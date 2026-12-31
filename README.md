@@ -2,7 +2,11 @@
 
 A Java matching engine processes orders in price-time order and rebuilds the book from a binary journal. The CLI example below shows how an iceberg order loses priority when its visible slice replenishes.
 
-[Implementation](src/main/java/book/Book.java) · [Tests](src/test/java/book/PriorityIndexTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/book/Book.java) · [Tests](src/test/java/book/PriorityIndexTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/orderbookx/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/orderbookx/blob/955ab8aef8adb3a43917dc5945457675d12c2add/src/test/java/book/PriorityIndexTest.java#L57) · Compare iceberg fills and cancellations against a reference queue across 80 seeded trials.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 ## Local setup
 
@@ -25,7 +29,3 @@ If startup rejects a partial tail, keep the original .runtime/orders.bin. Run ru
 
 ## Order book depth and revision checks
 GET /depth includes revision, spread and imbalance on at most 20 visible levels per side. POST /order can supply X-Revision to reject stale tickets before append. Review the latest 100 commands and up to 20 fill details each. VWAP uses all fills with direct and triggered orders counted separately.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
