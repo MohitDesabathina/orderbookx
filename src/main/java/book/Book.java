@@ -37,6 +37,7 @@ public final class Book {
     private long nextArrival;
     private int last;
     private long unused=1;
+    boolean used(long id){return used.contains(id);}
     long suggestedId(){return unused;}
 
     private NavigableMap<Integer,LinkedHashSet<Order>> side(boolean buy){return buy?bids:asks;}

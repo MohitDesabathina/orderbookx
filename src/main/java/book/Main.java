@@ -65,6 +65,7 @@ public class Main {
                         result=r.outcome()+" | "+r.trades().size()+" fills, "+
                                r.trades().stream().mapToLong(Fill::lots).sum()+" lots";
                     }catch(Journal.Stale e){reply(x,409,"text/plain","Depth changed. Refresh and review order.");return;}
+                    catch(Journal.RetryConflict e){reply(x,409,"text/plain",e.getMessage());return;}
                     catch(IllegalArgumentException e){reply(x,400,"text/plain","Check order fields");return;}
                     catch(IOException e){reply(x,503,"text/plain","Storage failure. Reopen and verify.");return;}
                     reply(x,200,"text/plain",result);
@@ -105,6 +106,7 @@ public class Main {
                     var line=sc.nextLine();
                     if(line.equals("depth")) System.out.println(json(j));
                     else try{System.out.println(j.submit(parse(line)));}
+                    catch(Journal.RetryConflict e){System.out.println(e.getMessage());}
                     catch(IllegalArgumentException e){System.out.println("Invalid command");}
                 }
                 return;

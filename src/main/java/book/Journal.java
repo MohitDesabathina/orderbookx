@@ -15,6 +15,25 @@ final class Journal implements AutoCloseable {
     private final Book book=new Book();
     private final ExecutionAudit audit=new ExecutionAudit();
     static final class Stale extends RuntimeException {}
+    static final class RetryConflict extends IllegalArgumentException {
+        RetryConflict(String message){super(message);}
+    }
+
+    // Never retain an extra, potentially unbounded copy of the fill history.
+    private Result retry(Command command){
+        for(var entry:audit.entries()){
+            var original=entry.command();
+            if(original.id()!=command.id() || original.type()==Type.CANCEL ||
+                    entry.outcome().equals("duplicate"))continue;
+            if(!original.equals(command))
+                throw new RetryConflict("Order ID already used with different fields.");
+            if(entry.fillCount()!=entry.fills().size())
+                throw new RetryConflict("Order recorded. Full fill details exceed the retry window.");
+            return new Result(entry.fills(),entry.outcome());
+        }
+        throw new RetryConflict("Order recorded outside the retry window. Inspect the journal.");
+    }
+
     private long next=1;
     private boolean failed;
     Journal(Path file) throws IOException {
@@ -63,10 +82,9 @@ final class Journal implements AutoCloseable {
     }
     synchronized Result submit(Command c,Long expectedRevision) throws IOException {
         if(failed)throw new IOException("Reopen and verify journal");
-        if(expectedRevision!=null){
-            if(expectedRevision<0)throw new IllegalArgumentException();
-            if(expectedRevision!=next-1)throw new Stale();
-        }
+        if(expectedRevision!=null && expectedRevision<0)throw new IllegalArgumentException();
+        if(c.type()!=Type.CANCEL && book.used(c.id()))return retry(c);
+        if(expectedRevision!=null && expectedRevision!=next-1)throw new Stale();
         var frame=ByteBuffer.wrap(encode(c,next));
         failed=true;
         while(frame.hasRemaining())channel.write(frame);

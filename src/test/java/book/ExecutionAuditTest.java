@@ -36,6 +36,38 @@ class ExecutionAuditTest {
         try(var j=new Journal(file())){assertEquals(before,Main.json(j));}
     }
 
+    @Test void failedFillOrKillRetryCannotTradeAgainstNewLiquidity()throws Exception{
+        var order=new Command(1,2,FOK,true,100,2,0);
+        try(var j=new Journal(file())){
+            assertEquals("unfilled",j.submit(order,0L).outcome());
+            j.submit(ask(2,100,2));
+        }
+        try(var j=new Journal(file())){
+            var before=Main.json(j);
+            assertEquals(new Result(List.of(),"unfilled"),j.submit(order,0L));
+            assertThrows(Journal.RetryConflict.class,()->j.submit(new Command(1,2,FOK,true,100,1,0)));
+            assertEquals(before,Main.json(j));
+            assertEquals(2L*Journal.SIZE,Files.size(file()));
+            var filled=new Command(3,2,FOK,true,100,2,0);
+            var result=j.submit(filled);
+            assertEquals(1,result.trades().size());
+            assertEquals(result,j.submit(filled));
+            assertEquals(4,j.next());
+        }
+    }
+
+    @Test void truncatedOrExpiredResultsNeverReexecute()throws Exception{
+        try(var j=new Journal(file())){
+            for(int i=1;i<=101;i++)j.submit(ask(i,100,1));
+            assertThrows(Journal.RetryConflict.class,()->j.submit(ask(1,100,1)));
+            var sweep=new Command(102,2,MARKET,true,0,21,0);
+            assertEquals(21,j.submit(sweep).trades().size());
+            assertThrows(Journal.RetryConflict.class,()->j.submit(sweep));
+            assertEquals(103,j.next());
+            assertEquals("cancelled",j.submit(new Command(22,1,CANCEL,false,0,0,0)).outcome());
+        }
+    }
+
     @Test void staleRaceAppendsOnlyOneFrame()throws Exception{
         try(var j=new Journal(file());var pool=Executors.newFixedThreadPool(4)){
             List<Future<Boolean>> results=new ArrayList<>();

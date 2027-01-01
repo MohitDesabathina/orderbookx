@@ -370,7 +370,7 @@ form.onsubmit=async e=>{
     }else if([409,400].includes(response.status)){
       clear();
       stale=response.status===409;
-      status(stale?'Stale revision. No command appended. Review market depth.':result,true);
+      status(result,true);
     }else throw Error();
   }catch{status('Outcome unknown. Checking command history.',true)}
   finally{
